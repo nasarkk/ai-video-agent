@@ -43,9 +43,10 @@ def inspect_media(path,work):
             x=(index%4)*240+(240-frame.width)//2;y=(index//4)*290+26
             sheet.paste(frame,(x,y));draw.text(((index%4)*240+8,y-20),f'SOURCE {t:.2f}s',fill='white')
         sheet.save(work/'contact-sheet.jpg',quality=86)
-    log=ffmpeg(['-i',str(path),'-vf','blackdetect=d=0.12:pix_th=0.10','-an','-f','null','-'],work/'analysis.log')
+    log=ffmpeg(['-i',str(path),'-vf','blackdetect=d=0.03:pix_th=0.10','-an','-f','null','-'],work/'analysis.log')
     info['black_intervals']=[{'in':float(a),'out':float(b)} for a,b in
         re.findall(r'black_start:([\d.]+) black_end:([\d.]+)',log)]
+    info['analysis_version']=2
     (work/'analysis.json').write_text(json.dumps(info,indent=2))
     return info
 

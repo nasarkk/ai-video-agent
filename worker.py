@@ -44,7 +44,7 @@ def process_job(store,job,agents=None):
             if not changed:raise InterruptedError('Request was cancelled')
     stage('analyzing')
     analysis_file=work/'analysis.json'
-    if analysis_file.exists():
+    if analysis_file.exists() and json.loads(analysis_file.read_text()).get('analysis_version')==2:
         analysis=json.loads(analysis_file.read_text())
         if digest(source)!=analysis['sha256']:raise ValueError('Source changed; submit a new job')
     else:analysis=inspect_media(source,work)

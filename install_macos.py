@@ -6,12 +6,13 @@ import plistlib
 import subprocess
 import sys
 
-p=argparse.ArgumentParser();p.add_argument('--home',type=Path,required=True);p.add_argument('--stop',action='store_true');a=p.parse_args()
+p=argparse.ArgumentParser();p.add_argument('--home',type=Path,required=True);p.add_argument('--stop',action='store_true');p.add_argument('--component',choices=['bot','worker','both'],default='both');a=p.parse_args()
 root=a.home.resolve();release=Path(__file__).resolve().parent
 agents=Path.home()/'Library/LaunchAgents';agents.mkdir(parents=True,exist_ok=True)
 logs=root/'logs';logs.mkdir(parents=True,exist_ok=True);logs.chmod(0o700)
 domain=f'gui/{os.getuid()}'
 for role,script,extra in [('bot','telegram_bot.py',['run']),('worker','worker.py',[])]:
+    if a.component not in ('both',role):continue
     label=f'local.ai-video-agent.{role}';target=agents/f'{label}.plist'
     if a.stop:
         subprocess.run(['launchctl','bootout',f'{domain}/{label}'],check=False,capture_output=True)

@@ -212,6 +212,11 @@ class Store:
             self.db.execute("INSERT INTO settings VALUES('offset',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",(str(update_id+1),))
 
 
+def worker_status(store):
+    heartbeat=float(store.get('worker_heartbeat','0'))
+    return 'Render worker active.' if time.time()-heartbeat<30 else 'Render worker offline; requests wait for operator activation.'
+
+
 HELP = ('Send an MP4 with an editing brief in its caption to queue an edit.\n'
         'Commands:\n/make <brief> — edit the latest uploaded video\n/status [job ID] — see status\n'
         '/changes <job ID> <feedback> — save requested revisions\n/cancel <job ID> — cancel an open request\n'
@@ -263,7 +268,7 @@ def handle_update(api, store, update):
         store.set('latest_source',path)
         brief=msg.get('caption','').strip() or 'Create a clean, professionally paced edit with a strong opening. Preserve the original audio.'
         job=store.create(f'telegram:{uid}',brief[:500],source=path)
-        api.message(chat,f'Video received. Job {job["id"]} is queued. Use /status to follow it. Publishing stays disabled.')
+        api.message(chat,f'Video received. Job {job["id"]} is queued. Use /status to follow it. Publishing stays disabled.\n'+worker_status(store))
         store.mark_update(uid);return
     command,_,arg=text.partition(' ');command=command.split('@')[0].lower()
     if text.lower().startswith('make video:'):
@@ -276,12 +281,12 @@ def handle_update(api, store, update):
             if not source:
                 api.message(chat,'Send an MP4 first, with your editing brief in the caption.');store.mark_update(uid);return
             job=store.create(f'telegram:{uid}',arg,source=source)
-            api.message(chat,f'Request saved: {job["id"]}\nStatus: {job["state"]}\nThe render worker will return a preview for review.')
+            api.message(chat,f'Request saved: {job["id"]}\nStatus: {job["state"]}\n'+worker_status(store))
     elif command=='/status':
         if arg:
             job=store.job(arg.strip());rows=[job] if job else []
         else:rows=[dict(r) for r in store.db.execute('SELECT * FROM jobs ORDER BY created DESC LIMIT 8')]
-        api.message(chat,'\n'.join(f'{r["id"]} · v{r["version"]} · {r["state"]}' for r in rows) or 'No matching requests.')
+        api.message(chat,worker_status(store)+'\n'+('\n'.join(f'{r["id"]} · v{r["version"]} · {r["state"]}' for r in rows) or 'No matching requests.'))
     elif command=='/changes':
         job_id,_,notes=arg.partition(' ');job=store.job(job_id)
         if not job or job['state']!='CHANGES_REQUESTED' or not notes.strip():

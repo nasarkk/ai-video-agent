@@ -1,17 +1,22 @@
 # Deployment status
 
-18 October 2026. Update this file only from observed results.
+18 October 2026. Observed results; no claim of a completed production pipeline.
 
 | Layer | Evidence |
 |---|---|
-| Private GitHub repository | Created as nasarkk/ai-video-agent; Git access verified |
-| Existing Telegram control/approval bot | @jeet_video_approval_bot paired and live tests previously passed |
-| New agent worker | Implemented; live-provider and end-to-end deployment checks pending |
-| Local tests | 20 tests; real synthetic rendering and checkpoint handoff included |
-| Local persistent deployment | Pending controlled pilot |
-| Cloud server | No active VPS shown in the inspected Hostinger account; hosting budget requested through the paired Telegram bot |
-| Docker Compose | Definitions prepared; container build not yet executed |
-| Speech API | Separate credential not provisioned; permission requested via Telegram |
-| Drive/n8n/social publication | Not connected in this release |
+| Private GitHub repository | nasarkk/ai-video-agent; pushed source; initial GitHub Actions run passed |
+| Telegram control/approval | @jeet_video_approval_bot paired; owner-only request/approval tests passed |
+| Local tests | 21 passing; real synthetic render, cut/dissolve/audio decode and checkpoint handoff |
+| Live AI provider | Source-image director call and output-image reviewer call succeeded |
+| Real sample render | 9.837-second H.264/AAC MP4 fully decoded; original source hash unchanged |
+| Creative pilot | FAILED: sideways footage and short flashes visible; AI reviewer also returned blocking=true, score 5; pilot cancelled and withheld |
+| Render-worker activation | OFF pending a successful creative pilot; no automatic paid retry |
+| Bot service | User LaunchAgent installation is being verified; requests explicitly report worker offline |
+| Cloud server | No active VPS shown in Hostinger; monthly hosting budget requested through paired Telegram bot |
+| Docker Compose | Prepared; container build not executed |
+| Speech API | Separate credential not provisioned; approval requested via Telegram |
+| Drive/n8n/social publication | Not connected in this release; publishing disabled |
 
-The earlier manual sample's quality was rejected by the user. This release replaces its hardcoded timeline with source-grounded AI planning; a passing render still does not prove that a creative result meets the user's standard.
+Black detection was tightened from 120 ms to 30 ms after the failed pilot. The updated detector and deterministic interval removal pass local checks, but the sample has not passed a fresh live creative test. Still-image AI review is fallible and cannot verify audio or motion. Existing previews are never treated as approval for a changed file.
+
+The earlier manual sample was rejected by the user. Neither that sample nor the failed new pilot is delivery evidence for professional editing quality.

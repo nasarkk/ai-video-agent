@@ -2,7 +2,7 @@ services:
   bot:
     build: .
     command: ["python", "telegram_bot.py", "run"]
-    restart: unless-stopped
+    restart: "no"
     init: true
     env_file: .env
     environment:
@@ -17,7 +17,7 @@ services:
   worker:
     build: .
     command: ["python", "worker.py"]
-    restart: unless-stopped
+    restart: "no"
     init: true
     env_file: .env
     environment:

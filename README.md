@@ -59,7 +59,7 @@ The queue is single-worker. Multiple machines require a shared queue/database de
 
 ## Reversible macOS service
 
-After the controlled live pilot passes, stop any manually running bot and worker, then install from the release checkout using its virtual-environment Python:
+The live creative pilot has not passed; activate only the bot control service with `--component bot` for now. After the controlled live pilot passes, stop any manually running bot and worker, then install from the release checkout using its virtual-environment Python:
 
 ```sh
 .venv/bin/python install_macos.py --home /absolute/private/data-directory
@@ -75,7 +75,7 @@ The Mac must be awake and connected. This is local deployment, not cloud hosting
 
 ## Cloud deployment
 
-`compose.yaml` defines separate bot and worker services with restart policies, persistent storage, non-root execution and no exposed network ports. Only outbound Telegram and provider requests are needed for this release.
+`compose.yaml` defines separate bot and worker services with explicit failure-stop behavior, persistent storage, non-root execution and no exposed network ports. Only outbound Telegram and provider requests are needed for this release.
 
 On an approved server with Docker Compose installed:
 
