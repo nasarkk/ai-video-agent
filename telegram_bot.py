@@ -5,6 +5,7 @@ import argparse
 import fcntl
 import getpass
 import hashlib
+import http.client
 import json
 import os
 from pathlib import Path
@@ -36,11 +37,25 @@ class TelegramError(RuntimeError):
     pass
 
 
+class BoundedConnect(http.client.HTTPSConnection):
+    def connect(self):
+        read_timeout=self.timeout
+        self.timeout=min(5,read_timeout)
+        super().connect()
+        self.sock.settimeout(read_timeout)
+
+
+class TelegramHTTPSHandler(urllib.request.HTTPSHandler):
+    def https_open(self,request):
+        return self.do_open(BoundedConnect,request,context=self._context)
+
+
 class Telegram:
     def __init__(self, token):
         if ':' not in token or any(c.isspace() for c in token):
             raise TelegramError('Invalid token format')
         self.token = token
+        self.opener=urllib.request.build_opener(TelegramHTTPSHandler())
 
     def call(self, method, data=None, video=None):
         data = data or {}
@@ -64,7 +79,7 @@ class Telegram:
         request = urllib.request.Request(f'https://api.telegram.org/bot{self.token}/{method}',
                                          data=payload, headers=headers)
         try:
-            with urllib.request.urlopen(request, timeout=100 if video else 40) as r:
+            with self.opener.open(request, timeout=100 if video else 40) as r:
                 response = json.load(r)
         except urllib.error.HTTPError as exc:
             raise TelegramError(f'Telegram HTTP {exc.code} during {method}; no automatic resend') from None
@@ -87,7 +102,7 @@ class Telegram:
         path=directory/(secrets.token_hex(12)+'.mp4');partial=path.with_suffix('.partial')
         try:
             request=urllib.request.Request(f'https://api.telegram.org/file/bot{self.token}/{remote}')
-            with urllib.request.urlopen(request,timeout=90) as response,partial.open('xb') as f:
+            with self.opener.open(request,timeout=90) as response,partial.open('xb') as f:
                 total=0
                 while True:
                     chunk=response.read(256*1024)

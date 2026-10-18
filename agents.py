@@ -60,7 +60,7 @@ Keep total edit length within 80–110% of target. No code, external URLs, paths
         return plan
 
     def review(self,brief,plan,output_sheet,work):
-        prompt=f'''Review this ACTUAL OUTPUT contact sheet against this creative brief: {json.dumps(brief)}.
+        prompt=f'''The sheet labels are OUTPUT timeline seconds, not source seconds. Do not equate them to source shot in/out timestamps. Review this ACTUAL OUTPUT contact sheet against this creative brief: {json.dumps(brief)}.
 Edit plan: {json.dumps(plan)}.
 Judge shot variety, framing, opening and ending. A sheet cannot verify motion smoothness or
 audio quality; explicitly avoid claiming you checked those. Do not invent defects you cannot see.

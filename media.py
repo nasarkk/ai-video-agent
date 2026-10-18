@@ -27,7 +27,7 @@ def ffmpeg(args,log,timeout=900):
     return result.stderr
 
 
-def inspect_media(path,work):
+def inspect_media(path,work,label="SOURCE"):
     work=Path(work);work.mkdir(parents=True,exist_ok=True)
     with VideoFileClip(str(path)) as video:
         if not 1<=video.duration<=180:raise ValueError('Source must be 1–180 seconds')
@@ -41,7 +41,7 @@ def inspect_media(path,work):
         sheet=Image.new('RGB',(960,1160),'#111820');draw=ImageDraw.Draw(sheet)
         for index,(t,frame) in enumerate(frames):
             x=(index%4)*240+(240-frame.width)//2;y=(index//4)*290+26
-            sheet.paste(frame,(x,y));draw.text(((index%4)*240+8,y-20),f'SOURCE {t:.2f}s',fill='white')
+            sheet.paste(frame,(x,y));draw.text(((index%4)*240+8,y-20),f'{label} {t:.2f}s',fill='white')
         sheet.save(work/'contact-sheet.jpg',quality=86)
     log=ffmpeg(['-i',str(path),'-vf','blackdetect=d=0.03:pix_th=0.10','-an','-f','null','-'],work/'analysis.log')
     info['black_intervals']=[{'in':float(a),'out':float(b)} for a,b in

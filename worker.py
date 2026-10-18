@@ -71,7 +71,7 @@ def process_job(store,job,agents=None):
     review_file=work/'creative-review.json'
     if review_file.exists():review=json.loads(review_file.read_text())
     else:
-        output_info=inspect_media(final,work/'output-review')
+        output_info=inspect_media(final,work/'output-review',label='OUTPUT')
         review=agents.review(job['topic'],plan,work/'output-review/contact-sheet.jpg',work)
         review_file.write_text(json.dumps(review,indent=2))
     if review.get('blocking'):raise ValueError('Visual reviewer flagged a blocking issue; operator inspection needed')
@@ -99,6 +99,8 @@ def run(once=False):
                 print(json.dumps({'job_id':job['id'],'stage':'preview_ready' if result else 'cancelled'}),flush=True)
             except InterruptedError:print('Cancelled job stopped at its next checkpoint.',flush=True)
             except Exception as exc:
+                if store.job(job['id'])['state']=='CANCELLED':
+                    print('Cancelled job preserved; no error notification sent.',flush=True);continue
                 # Never log raw provider response bodies, credentials or API URLs.
                 reason=str(exc) if isinstance(exc,(ValueError,RuntimeError)) else type(exc).__name__
                 reason=reason[:240]
