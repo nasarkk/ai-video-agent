@@ -1,0 +1,32 @@
+services:
+  bot:
+    build: .
+    command: ["python", "telegram_bot.py", "run"]
+    restart: unless-stopped
+    init: true
+    env_file: .env
+    environment:
+      AI_VIDEO_AGENT_HOME: /data
+    volumes:
+      - ./data:/data
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    pids_limit: 128
+    mem_limit: 768m
+  worker:
+    build: .
+    command: ["python", "worker.py"]
+    restart: unless-stopped
+    init: true
+    env_file: .env
+    environment:
+      AI_VIDEO_AGENT_HOME: /data
+    volumes:
+      - ./data:/data
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    pids_limit: 256
+    mem_limit: 4g
+    cpus: 3

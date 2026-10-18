@@ -1,0 +1,16 @@
+data/
+.env
+.venv/
+__pycache__/
+*.pyc
+*.mp4
+*.mp3
+*.jpg
+*.log
+config/
+state/
+assets/
+jobs/
+*.sqlite3*
+*.key
+*-token
