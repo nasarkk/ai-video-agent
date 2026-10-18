@@ -8,7 +8,7 @@ import re
 import shutil
 import time
 from agents import Agents
-from media import inspect_media,validate_plan,compose,digest
+from media import inspect_media,validate_plan,compose,digest,exclude_black_frames
 from telegram_bot import Store,ROOT,DEFAULT_DB,Telegram,read_token
 
 
@@ -54,8 +54,12 @@ def process_job(store,job,agents=None):
     plan_file=work/'edit-plan.json'
     if plan_file.exists():plan=json.loads(plan_file.read_text())
     else:
-        plan=agents.direct(job['topic'],analysis,target,work)
-        validate_plan(plan,analysis,target)
+        candidate_file=work/'director-candidate.json'
+        if candidate_file.exists():plan=json.loads(candidate_file.read_text())
+        else:
+            plan=agents.direct(job['topic'],analysis,target,work)
+            candidate_file.write_text(json.dumps(plan,indent=2))
+        plan=exclude_black_frames(plan,analysis,target)
         plan_file.write_text(json.dumps(plan,indent=2))
     stage('rendering')
     final=work/'preview.mp4';report_file=work/'render-verification.json'

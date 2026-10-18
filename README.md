@@ -9,7 +9,7 @@ This repository integrates open-source media tools. It does not claim to be a ne
 1. A paired owner uploads an MP4 to the Telegram bot with a creative brief, or requests an edit of the latest registered source with `/make`.
 2. The media analyst probes duration/audio/resolution, identifies black intervals and builds timestamped source contact sheets.
 3. The AI director uses the actual source images and brief to propose a bounded edit decision list.
-4. The renderer executes validated trim, cut, dissolve and modest color operations. It never executes model-written code or arbitrary filter strings.
+4. Detected black intervals are subtracted from proposed shots with short handles; the resulting plan must still meet duration and shot-count limits. The renderer executes validated trim, cut, dissolve and modest color operations. It never executes model-written code or arbitrary filter strings.
 5. Technical checks fully decode the output and verify duration, audio presence and source immutability. A second AI call reviews sampled output frames; it cannot verify audio or motion smoothness.
 6. The bot sends the actual MP4 for Approve preview, Request changes or Reject. Decisions are tied to the owner, chat, message, version, file hash and expiring single-use token.
 
@@ -56,6 +56,22 @@ Sources are limited to 180 seconds and 4096 pixels per side for this pilot. The 
 Set `AI_VIDEO_AGENT_HOME` to choose the private shared state directory. Both processes must use the same directory. Each process has an exclusive lock. The worker resumes completed analysis, planning, render and review checkpoints instead of repeating completed provider stages. Provider failures are reported for operator inspection; there are no blind paid retries.
 
 The queue is single-worker. Multiple machines require a shared queue/database design before scaling. Local service operation requires the Mac to remain awake. A GitHub repository alone does not keep a worker running.
+
+## Reversible macOS service
+
+After the controlled live pilot passes, stop any manually running bot and worker, then install from the release checkout using its virtual-environment Python:
+
+```sh
+.venv/bin/python install_macos.py --home /absolute/private/data-directory
+```
+
+This creates two user LaunchAgents that start at login and run without an open terminal. They do not automatically restart after a failure, so repeated network failures cannot become an unattended retry loop. Inspect private logs under the chosen home directory's `logs/` folder. Stop both services without removing state:
+
+```sh
+.venv/bin/python install_macos.py --home /absolute/private/data-directory --stop
+```
+
+The Mac must be awake and connected. This is local deployment, not cloud hosting.
 
 ## Cloud deployment
 

@@ -8,7 +8,7 @@ import unittest
 from unittest.mock import patch
 import imageio_ffmpeg
 from agents import AgentError,Agents
-from media import inspect_media,validate_plan,compose
+from media import inspect_media,validate_plan,compose,exclude_black_frames
 from telegram_bot import Store
 import worker
 
@@ -28,6 +28,12 @@ class PlanTests(unittest.TestCase):
     def test_black_flash_excluded(self):
         p=copy.deepcopy(self.plan);p['segments'][0]['in']=4;p['segments'][0]['out']=6
         with self.assertRaises(ValueError):validate_plan(p,self.analysis,3)
+    def test_black_ranges_subtracted_without_new_ai_call(self):
+        p=copy.deepcopy(self.plan);p['segments']=[{'in':3,'out':8,'transition':'cut'}]
+        cleaned=exclude_black_frames(p,self.analysis,5)
+        self.assertEqual([(x['in'],x['out']) for x in cleaned['segments']],[(3,4.95),(5.55,8)])
+        self.assertEqual(p['segments'][0]['out'],8)
+        validate_plan(cleaned,self.analysis,5)
     def test_overstrong_color_rejected(self):
         p=copy.deepcopy(self.plan);p['color']['contrast']=5
         with self.assertRaises(ValueError):validate_plan(p,self.analysis,3)

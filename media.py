@@ -75,6 +75,30 @@ def validate_plan(plan,info,target):
     return round(total,3)
 
 
+
+def exclude_black_frames(plan,info,target):
+    """Subtract detected black ranges with 50 ms handles; never invent source shots."""
+    import copy
+    validate_plan(plan,{**info,'black_intervals':[]},target)
+    result=copy.deepcopy(plan);shots=[]
+    for shot in plan['segments']:
+        parts=[(shot['in'],shot['out'])]
+        for black in info.get('black_intervals',[]):
+            left=max(0,black['in']-.05);right=min(info['duration'],black['out']+.05)
+            next_parts=[]
+            for a,b in parts:
+                if right<=a or left>=b:next_parts.append((a,b));continue
+                if left-a>=.5:next_parts.append((a,left))
+                if b-right>=.5:next_parts.append((right,b))
+            parts=next_parts
+        for index,(a,b) in enumerate(parts):
+            shots.append({**shot,'in':round(a,6),'out':round(b,6),
+                          'transition':shot.get('transition','cut') if index==0 else 'cut'})
+    result['segments']=shots
+    validate_plan(result,info,target)
+    return result
+
+
 def compose(source,plan,info,target,work):
     work=Path(work);duration=validate_plan(plan,info,target)
     shots=plan['segments'];count=len(shots)
